@@ -41,7 +41,7 @@ dialog{border:0;border-radius:14px;width:min(440px,94vw)}
 <dialog id="dlg"><b>Personal nuevo</b><label>DNI</label><input id="ndni" inputmode="numeric" maxlength="8"><label>Apellidos y nombres</label><input id="nnom"><label>Celular</label><input id="ncel" inputmode="tel" maxlength="9"><p id="nerr" style="color:#DA291C"></p><button class="pri" id="nok">Guardar trabajador</button><button id="nno">Cancelar</button></dialog>
 <div id="toast" role="alert" hidden></div>
 <script>
-const API='https://script.google.com/macros/s/AKfycbzvhR_P3Nmyv-npgc216TPeUBOhAm92na99sAGFB2Of6I-OWKYUaQeIE7V5ZOh0TlaS/exec';
+const API='https://script.google.com/macros/s/AKfycbwTGXMbNzza-wItMSifGmpW-U_4huTQn3Cz54LWDFMrfB-M9rCEzI0tEGsfGA29sTEl/exec';
 const $=id=>document.getElementById(id);
 let db,M={personal:[],placas:[],motivos:[],ultima:''},cola=[],ocupado=false;
 const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
