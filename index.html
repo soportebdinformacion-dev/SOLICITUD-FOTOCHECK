@@ -1,166 +1,125 @@
-<!DOCTYPE html>
-<html lang="es"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Solicitud de Fotocheck</title>
-<meta name="theme-color" content="#DA291C"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solicitud de Fotocheck</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#DA291C"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <style>
-:root{--rojo:#DA291C;--verde:#78BE20;--gris:#8A8178;--rojoc:#FDECEA;--verdec:#EFF8E4;--tinta:#38332E}
-*{box-sizing:border-box}body{margin:0;background:var(--verdec);color:var(--tinta);font:17px/1.45 system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
-header{background:#fff;text-align:center;padding:calc(10px + env(safe-area-inset-top)) 12px 12px;border-bottom:6px solid var(--verde)}
-header img{height:96px;max-width:100%}h1{margin:6px 0 0;font-size:1.45rem;color:var(--rojo)}h2{font-size:1.05rem;margin:0 0 8px}
-main{max-width:560px;margin:auto;padding:14px}section,aside{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px}
-aside{background:var(--rojoc);border-left:6px solid var(--rojo)}aside p{margin:6px 0}
+*{box-sizing:border-box}body{margin:0;background:#F7F8F6;font:16px/1.45 system-ui,sans-serif;color:#2f2b28}
+main{max-width:760px;margin:auto;padding:12px}
+header,section{background:#fff;border:1px solid #e6e3df;border-radius:14px;padding:16px;margin-bottom:12px}
+header{text-align:center;border-top:6px solid #DA291C;border-bottom:4px solid #78BE20}header img{width:min(170px,50%);height:auto}
+h1{color:#DA291C;margin:4px 0;font-size:clamp(1.35rem,6vw,2rem)}
+.nota{background:#EEF7E8}.nota p{margin:8px 0}
 label{display:block;font-weight:600;margin-top:12px}
-input,select,button{font:inherit;width:100%;min-height:52px;border-radius:10px;border:2px solid #c9c3bc;padding:10px 12px;background:#fff;color:var(--tinta);margin-top:4px}
-input:focus,select:focus,button:focus-visible{outline:3px solid var(--verde);outline-offset:1px}
-button{background:var(--rojo);border-color:var(--rojo);color:#fff;font-weight:700;margin-top:14px;cursor:pointer}
-button.sec{background:var(--verdec);border-color:var(--verde);color:var(--tinta)}
-#resultados button{text-align:left;background:#fff;color:var(--tinta);border-color:var(--verde);margin-top:8px;font-weight:400}
-#estado{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;color:#655e57;margin-bottom:10px}
-#aviso{position:sticky;bottom:10px;background:var(--tinta);color:#fff;padding:12px;border-radius:10px}
-li{margin:8px 0}ul{padding-left:18px}[hidden]{display:none!important}
-</style></head><body>
-<header><img src="logo.png" alt="Agrícola Huarmey"><h1>SOLICITUD DE FOTOCHECK</h1></header>
-<main>
-<div id="estado"><span id="red" role="status"></span><span id="cuenta"></span></div>
-<aside><h2>📢 NOTA IMPORTANTE</h2>
-<p>🏕️ <b>Campamento:</b> la entrega de los fotocheck es al finalizar el día, en horario de la noche, a través del vigilante de cada campamento.</p>
-<p>🚌 <b>Ida y vuelta:</b> la entrega de los fotocheck es al finalizar el día de su jornada, a través del vigilante de marcaciones.</p></aside>
-
-<section id="acceso" hidden><h2>🔐 Acceso</h2><label for="clave">Clave de la aplicación</label><input id="clave" type="password" autocomplete="off"><button id="entrar">Ingresar</button></section>
-
-<div id="app" hidden>
-<section><label for="q">🔍 DNI o APELLIDOS Y NOMBRES</label><input id="q" type="search" placeholder="DNI, nombre o celular" autocomplete="off">
-<div id="resultados" aria-live="polite"></div><button id="nuevo" class="sec">➕ Crear registro nuevo</button></section>
-
-<section id="ficha" hidden><h2 id="titulo"></h2><form id="f" novalidate>
-<label>🪪 DNI<input name="dni" inputmode="numeric" maxlength="12"></label>
-<label>👤 Apellidos y nombres<input name="nombre" autocapitalize="characters"></label>
-<label>📱 Celular<input name="celular" type="tel" inputmode="numeric" maxlength="9"></label>
-<div id="solicitud">
-<label>❓ Motivo<select name="motivo"><option value="">Seleccione</option><option>DETERIORO</option><option>PÉRDIDA</option></select></label>
-<label>🏠 Modalidad<select name="modalidad"><option value="">Seleccione</option><option>BATALLÓN</option><option>MÓDULO</option><option>IDA Y VUELTA</option><option>PACKING</option></select></label>
-<div id="viaje" hidden><label>🚌 Placa (opcional)<select name="placa"></select></label><label>🗺️ Ruta (opcional)<select name="ruta"></select></label></div>
-</div>
-<button id="guardar">💾 Guardar solicitud</button><button type="button" class="sec" id="cancelar">Cancelar</button></form></section>
-
-<section><h2>📋 Registros de este equipo</h2><ul id="lista"></ul><button id="sync" class="sec">🔄 Sincronizar ahora</button></section>
-<button id="instalar" hidden>📲 Instalar aplicación</button>
-</div>
-<div id="aviso" role="alert" hidden></div>
+input,select,button{font:inherit;width:100%;min-height:48px;border-radius:10px;border:1px solid #8A8178;padding:10px;background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid #78BE20}
+button{cursor:pointer;font-weight:700;margin-top:12px}button:active{transform:scale(.98)}button:disabled{opacity:.55}
+.pri{background:#DA291C;border-color:#DA291C;color:#fff;min-height:58px;font-size:1.15rem}
+#res button{text-align:left;margin-top:4px;font-weight:400}
+.grid{display:grid;gap:0 14px}@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+#toast{position:fixed;left:12px;right:12px;bottom:12px;max-width:560px;margin:auto;padding:14px;border-radius:12px;background:#EEF7E8;border:2px solid #78BE20;font-weight:700}
+#toast.mal{background:#FDECEA;border-color:#DA291C}[hidden]{display:none!important}
+dialog{border:0;border-radius:14px;width:min(440px,94vw)}
+</style></head><body><main>
+<header><img src="assets/logo.png" alt="Agrícola Huarmey"><h1>SOLICITUD DE FOTOCHECK</h1><div id="estado" role="status"></div></header>
+<section class="nota"><b>📢 NOTA IMPORTANTE</b>
+<p>🏕️ <b>MODALIDAD CAMPAMENTO:</b> La entrega de los fotocheck se realizará al finalizar el día, en horario de la noche, a través del vigilante de cada campamento.</p>
+<p>🚌 <b>MODALIDAD IDA Y VUELTA:</b> La entrega de los fotocheck se realizará al finalizar el día de su jornada, a través del vigilante de marcaciones.</p></section>
+<section>
+<label for="q">DNI O APELLIDOS Y NOMBRES</label><input id="q" type="search" autocomplete="off" placeholder="Ej.: 00481325 o Chavez">
+<div id="res"></div><button id="nuevo" hidden>+ REGISTRAR PERSONAL NUEVO</button>
+<form id="f" novalidate><div class="grid">
+<div><label>Fecha</label><input id="fecha" readonly></div>
+<div><label for="dni">DNI</label><input id="dni" inputmode="numeric" maxlength="8"></div>
+<div><label for="nombre">Apellidos y nombres</label><input id="nombre"></div>
+<div><label for="cel">Celular</label><input id="cel" inputmode="tel" maxlength="9"></div>
+<div><label for="motivo">Motivo</label><select id="motivo"></select></div>
+<div><label for="mod">Modalidad</label><select id="mod"><option value="">SELECCIONAR MODALIDAD</option><option>BATALLÓN</option><option>MÓDULO</option><option>IDA Y VUELTA</option><option>PACKING</option></select></div>
+<div><label for="placa">Placa</label><select id="placa"></select></div>
+<div><label for="ruta">Ruta</label><select id="ruta"></select></div>
+</div><button class="pri" id="guardar">💾 REGISTRAR SOLICITUD</button></form></section>
+<section><div id="cont"></div><div id="errores"></div><button id="sync">🔄 SINCRONIZAR AHORA</button><button id="bclave">🔑 Clave de acceso</button>
+<p><small>Para buscar sin internet, sincronice al menos una vez con conexión: así se descargan personal, placas y rutas.</small></p></section>
 </main>
+<dialog id="dlg"><b>Personal nuevo</b><label>DNI</label><input id="ndni" inputmode="numeric" maxlength="8"><label>Apellidos y nombres</label><input id="nnom"><label>Celular</label><input id="ncel" inputmode="tel" maxlength="9"><p id="nerr" style="color:#DA291C"></p><button class="pri" id="nok">Guardar trabajador</button><button id="nno">Cancelar</button></dialog>
+<div id="toast" role="alert" hidden></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxPgwVKUhg9XM9BcfwJdukNAa0bniUZF0P5iKO-to3b2nOmaGs2rKez3wZggORqP1KN/exec';
-const $=s=>document.querySelector(s), f=$('#f');
-let db, clave='', personal=[], placas=[], cola=[], tipo='solicitud', ocupado=false;
-
-/* ---------- IndexedDB ---------- */
-const abrir=()=>new Promise((ok,mal)=>{const r=indexedDB.open('fotocheck',1);
-  r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('cola',{keyPath:'id'})};
-  r.onsuccess=()=>ok(r.result);r.onerror=()=>mal(r.error)});
-const tx=(almacen,modo,fn)=>new Promise((ok,mal)=>{const t=db.transaction(almacen,modo),r=fn(t.objectStore(almacen));
-  t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>mal(t.error)});
-const leer=k=>tx('kv','readonly',s=>s.get(k)), poner=(k,v)=>tx('kv','readwrite',s=>s.put(v,k)), encolar=i=>tx('cola','readwrite',s=>s.put(i));
-
-/* ---------- Interfaz ---------- */
-let t;function aviso(m){const a=$('#aviso');a.textContent=m;a.hidden=false;clearTimeout(t);t=setTimeout(()=>a.hidden=true,5000)}
-const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-function el(tag,texto){const e=document.createElement(tag);e.textContent=texto;return e}
-function pintar(){
-  const pend=cola.filter(i=>i.estado!=='Sincronizado').length;
-  $('#red').textContent=navigator.onLine?'🟢 Con conexión':'🔴 Sin conexión';
-  $('#cuenta').textContent=`${personal.length} personas · ${pend} por enviar`;
-  const icono={Pendiente:'🕓',Sincronizado:'✅',Error:'⚠️'};
-  $('#lista').replaceChildren(...[...cola].sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,30).map(i=>
-    el('li',`${icono[i.estado]} ${i.datos.nombre} (${i.datos.dni}) · ${i.tipo==='persona'?'Persona nueva':i.datos.motivo} · ${i.estado}${i.error?': '+i.error:''}`)));
-}
-function buscar(){
-  const q=norm($('#q').value), caja=$('#resultados');caja.replaceChildren();
-  if(q.length<3)return;
-  const palabras=q.split(/\s+/);
-  const hallados=personal.filter(p=>/^\d+$/.test(q)?p.dni.startsWith(q)||String(p.celular).startsWith(q):palabras.every(w=>norm(p.nombre).includes(w)));
-  if(!hallados.length){caja.append(el('p','No se encontraron datos. Use "Crear registro nuevo".'));return}
-  hallados.slice(0,20).forEach(p=>{const b=el('button',`${p.nombre} · DNI ${p.dni} · 📱 ${p.celular||'sin celular'}`);b.onclick=()=>abrirFicha('solicitud',p);caja.append(b)});
-  if(hallados.length>20)caja.append(el('p',`Hay ${hallados.length} coincidencias. Escriba más para acotar.`));
-}
-function opciones(sel,lista,valor=''){sel.replaceChildren(new Option('Seleccione',''),...[...new Set(lista.filter(Boolean))].sort().map(x=>new Option(x,x)));sel.value=valor}
-function abrirFicha(nuevoTipo,p={}){
-  tipo=nuevoTipo;f.reset();
-  for(const k of ['dni','nombre','celular'])f[k].value=p[k]||'';
-  f.dni.readOnly=f.nombre.readOnly=tipo==='solicitud'&&!!p.dni;
-  opciones(f.placa,placas.map(x=>x.placa));opciones(f.ruta,placas.map(x=>x.ruta));
-  $('#viaje').hidden=true;$('#solicitud').hidden=tipo==='persona';
-  $('#titulo').textContent=tipo==='persona'?'Registro nuevo':'Datos de la solicitud';
-  $('#guardar').textContent=tipo==='persona'?'💾 Guardar persona':'💾 Guardar solicitud';
-  $('#ficha').hidden=false;$('#ficha').scrollIntoView();
-}
-f.modalidad.onchange=()=>$('#viaje').hidden=f.modalidad.value!=='IDA Y VUELTA';
-f.placa.onchange=()=>{const rutas=placas.filter(x=>!f.placa.value||x.placa===f.placa.value).map(x=>x.ruta);opciones(f.ruta,rutas,new Set(rutas).size===1?rutas[0]:'')};
-$('#q').oninput=buscar;
-$('#nuevo').onclick=()=>{const q=$('#q').value.trim();abrirFicha('persona',/^\d{8,12}$/.test(q)?{dni:q}:{nombre:/\d/.test(q)?'':q.toUpperCase()})};
-$('#cancelar').onclick=()=>$('#ficha').hidden=true;
-
-f.onsubmit=async e=>{
-  e.preventDefault();
-  const d=Object.fromEntries(new FormData(f));
-  d.dni=d.dni.trim();d.nombre=d.nombre.trim().toUpperCase().replace(/\s+/g,' ');d.celular=d.celular.trim();
-  if(d.modalidad!=='IDA Y VUELTA')d.placa=d.ruta='';
-  if(!/^\d{8,12}$/.test(d.dni))return aviso('El DNI debe tener 8 dígitos (hasta 12 para carné de extranjería).');
-  if(d.nombre.split(' ').length<2)return aviso('Ingrese apellidos y nombres.');
-  if(!/^9\d{8}$/.test(d.celular))return aviso('El celular debe tener 9 dígitos y empezar con 9.');
-  if(tipo==='solicitud'&&(!d.motivo||!d.modalidad))return aviso('Seleccione el motivo y la modalidad.');
-  if(tipo==='persona'&&personal.some(p=>p.dni===d.dni))return aviso('Ese DNI ya existe. Búsquelo para hacer la solicitud.');
-  const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),tipo,fecha:new Date().toISOString(),estado:'Pendiente',datos:d};
-  const eraPersona=tipo==='persona';
-  try{
-    await encolar(item);cola.push(item);
-    if(eraPersona){personal.push({dni:d.dni,nombre:d.nombre,celular:d.celular});await poner('personal',personal)}
-  }catch(err){return aviso('No se pudo guardar en el equipo. Revise el espacio libre.')}
-  if(eraPersona){abrirFicha('solicitud',d);aviso('Persona guardada. Ahora complete la solicitud.')}
-  else{$('#ficha').hidden=true;$('#q').value='';buscar();aviso('Solicitud guardada.')}
-  pintar();sincronizar();
-};
-
-/* ---------- Sincronización ---------- */
-async function api(cuerpo){
-  const c=new AbortController(), reloj=setTimeout(()=>c.abort(),30000);
-  try{ // sin cabeceras: así Apps Script no exige preflight CORS
-    const r=await fetch(API,{method:'POST',body:JSON.stringify({clave,...cuerpo}),signal:c.signal});
-    const j=await r.json();
-    if(j.error==='CLAVE'){pedirClave();throw new Error('Clave incorrecta')}
-    return j;
-  }finally{clearTimeout(reloj)}
-}
-async function sincronizar(manual){
-  if(ocupado||!clave)return;
-  if(!navigator.onLine){if(manual)aviso('Sin conexión. Se enviará al recuperar la señal.');return}
-  ocupado=true;
-  try{
-    for(const i of cola.filter(x=>x.estado==='Pendiente'||x.estado==='Error').sort((a,b)=>a.fecha.localeCompare(b.fecha))){
-      const r=await api({accion:'guardar',item:i});
-      i.estado=r.ok?'Sincronizado':'Error';i.error=r.ok?'':r.error;
-      await encolar(i);pintar();
-    }
-    const r=await api({accion:'datos'});
-    if(!r.ok)throw new Error(r.error);
-    const porEnviar=cola.filter(i=>i.tipo==='persona'&&i.estado!=='Sincronizado'&&!r.personal.some(p=>p.dni===i.datos.dni));
-    personal=r.personal.concat(porEnviar.map(i=>i.datos));placas=r.placas;
-    await poner('personal',personal);await poner('placas',placas);await poner('clave',clave);
-    $('#acceso').hidden=true;$('#app').hidden=false;buscar();
-    if(manual)aviso('Sincronización terminada.');
-  }catch(err){if(manual)aviso('No se pudo sincronizar: '+err.message)}
-  finally{ocupado=false;pintar()}
-}
-function pedirClave(){clave='';$('#app').hidden=true;$('#acceso').hidden=false}
-$('#entrar').onclick=()=>{clave=$('#clave').value.trim();if(!navigator.onLine)return aviso('El primer ingreso necesita internet.');if(clave){aviso('Descargando datos…');sincronizar(true)}};
-$('#sync').onclick=()=>sincronizar(true);
-addEventListener('online',()=>{pintar();sincronizar()});addEventListener('offline',pintar);
-setInterval(sincronizar,120000);
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();const b=$('#instalar');b.hidden=false;b.onclick=()=>{e.prompt();b.hidden=true}});
+const $=id=>document.getElementById(id);
+let db,M={personal:[],placas:[],motivos:[],ultima:''},cola=[],ocupado=false;
+const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const st=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
+const poner=async x=>{await rq(st('cola','readwrite').put(x));const i=cola.findIndex(y=>y.id===x.id);i<0?cola.push(x):cola[i]=x};
+const guardarM=()=>rq(st('kv','readwrite').put(M,'m'));
+const limpio=s=>String(s).trim().replace(/\s+/g,' ').toUpperCase();
+const norm=s=>limpio(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const hoy=()=>new Date().toLocaleDateString('es-PE',{day:'2-digit',month:'2-digit',year:'numeric'});
+let tt;function aviso(t,mal){const e=$('toast');e.textContent=t;e.className=mal?'mal':'';e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,5000)}
+function opciones(sel,lista,texto){const v=sel.value;sel.replaceChildren(new Option(texto,''),...[...new Set(lista.filter(Boolean))].sort().map(x=>new Option(x)));sel.value=v;if(sel.selectedIndex<0)sel.value=''}
+function listas(){opciones($('motivo'),M.motivos,'SELECCIONAR MOTIVO');opciones($('placa'),M.placas.map(p=>p.placa),'SELECCIONAR PLACA');rutas()}
+function rutas(){const p=$('placa').value,l=M.placas.filter(x=>!p||x.placa===p).map(x=>x.ruta);opciones($('ruta'),l,'SELECCIONAR RUTA');if(p&&new Set(l).size===1)$('ruta').value=l[0]}
+$('placa').onchange=rutas;
+function pintar(estado){
+ const n=e=>cola.filter(x=>x.estado===e).length;
+ $('estado').textContent=estado||(!navigator.onLine?'🔴 SIN CONEXIÓN':n('ERROR')?'⚠️ ERROR':n('PENDIENTE')||!M.ultima?'🟢 CONECTADO':'🔵 SINCRONIZADO');
+ $('cont').textContent=`Pendientes: ${n('PENDIENTE')} | Sincronizados: ${n('SINCRONIZADO')} | Con error: ${n('ERROR')} | Última sincronización: ${M.ultima||'nunca'}`;
+ $('errores').replaceChildren(...cola.filter(x=>x.estado==='ERROR').map(x=>{const b=document.createElement('button');b.textContent=`${x.datos.dni}: ${x.error} (tocar para descartar)`;b.onclick=async()=>{if(!confirm('¿Descartar este registro?'))return;await rq(st('cola','readwrite').delete(x.id));cola=cola.filter(y=>y!==x);pintar()};return b}))}
+$('q').oninput=()=>{
+ const t=norm($('q').value).split(' ').filter(Boolean),vistos=new Set();
+ const r=t.length?M.personal.filter(p=>{const s=p.dni+' '+norm(p.nombre);return t.every(w=>s.includes(w))&&!vistos.has(p.dni)&&vistos.add(p.dni)}).slice(0,20):[];
+ $('res').replaceChildren(...r.map(p=>{const b=document.createElement('button');b.textContent=p.dni+' | '+p.nombre;b.onclick=()=>elegir(p);return b}));
+ if(t.length&&!r.length)$('res').textContent='No se encontraron coincidencias.';
+ $('nuevo').hidden=!(t.length&&!r.length)};
+function elegir(p){$('dni').value=p.dni;$('nombre').value=p.nombre;$('cel').value=p.celular||'';$('mod').value=p.modalidad||'';$('placa').value=p.placa||'';rutas();if(p.ruta)$('ruta').value=p.ruta;$('res').replaceChildren();$('q').value='';$('nuevo').hidden=true}
+function valida(d){
+ if(!/^\d{8}$/.test(d.dni))return 'El DNI debe tener 8 dígitos.';
+ if(d.nombre.length<5)return 'Ingrese apellidos y nombres.';
+ if(!/^9\d{8}$/.test(d.celular))return 'El celular debe tener 9 dígitos y empezar con 9.'}
+async function persona(d){const i=M.personal.findIndex(p=>p.dni===d.dni);i<0?M.personal.push(d):M.personal[i]={...M.personal[i],...d};await guardarM()}
+const nuevoItem=(tipo,datos)=>({id:crypto.randomUUID(),tipo,datos,creado:new Date().toISOString(),estado:'PENDIENTE'});
+$('nuevo').onclick=()=>{const q=$('q').value.trim();$('ndni').value=/^\d+$/.test(q)?q:'';$('nnom').value=/^\d+$/.test(q)?'':q;$('ncel').value=$('nerr').textContent='';$('dlg').showModal()};
+$('nno').onclick=()=>$('dlg').close();
+$('nok').onclick=async()=>{
+ const d={dni:$('ndni').value.trim(),nombre:limpio($('nnom').value),celular:$('ncel').value.trim()};
+ const e=valida(d)||(M.personal.some(p=>p.dni===d.dni)&&'Ese DNI ya está registrado.');
+ if(e){$('nerr').textContent=e;return}
+ $('nok').disabled=true;await poner(nuevoItem('persona',d));await persona(d);$('nok').disabled=false;$('dlg').close();elegir(d);pintar();sincronizar()};
+$('f').onsubmit=async ev=>{
+ ev.preventDefault();if($('guardar').disabled)return;
+ const d={dni:$('dni').value.trim(),nombre:limpio($('nombre').value),celular:$('cel').value.trim(),motivo:$('motivo').value,modalidad:$('mod').value,placa:$('placa').value,ruta:$('ruta').value};
+ const e=valida(d)||(!d.motivo&&'Seleccione el motivo.')||(!d.modalidad&&'Seleccione la modalidad.')||(d.modalidad==='IDA Y VUELTA'&&(!d.placa||!d.ruta)&&'Seleccione placa y ruta.')||(d.placa&&!M.placas.some(p=>p.placa===d.placa&&p.ruta===d.ruta)&&'La ruta no corresponde a la placa.')||(cola.some(x=>x.tipo==='solicitud'&&x.datos.dni===d.dni&&x.datos.motivo===d.motivo&&new Date(x.creado).toDateString()===new Date().toDateString())&&'Ya registró hoy esta solicitud.');
+ if(e)return aviso(e,true);
+ $('guardar').disabled=true;$('guardar').textContent='⏳ Guardando…';
+ try{await poner(nuevoItem('solicitud',d));await persona(d);$('f').reset();$('fecha').value=hoy();listas();
+  aviso(navigator.onLine?'¡SOLICITUD REGISTRADA CORRECTAMENTE!':'SOLICITUD GUARDADA EN EL DISPOSITIVO. PENDIENTE DE SINCRONIZACIÓN.');pintar();sincronizar()}
+ catch(x){aviso('No se pudo guardar en el dispositivo.',true)}
+ $('guardar').disabled=false;$('guardar').textContent='💾 REGISTRAR SOLICITUD'};
+async function api(accion,extra){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+ try{const r=await fetch(API,{method:'POST',body:JSON.stringify({accion,clave:localStorage.clave||'',...extra}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+function pedirClave(){const c=prompt('Clave de acceso entregada por la empresa:');if(c){localStorage.clave=c.trim();sincronizar(true)}}
+async function sincronizar(todo){
+ if(ocupado||!navigator.onLine)return pintar();
+ if(!localStorage.clave)return pintar();
+ ocupado=true;pintar('🟠 SINCRONIZANDO');
+ try{
+  for(const x of cola.filter(x=>x.estado==='PENDIENTE'||(todo&&x.estado==='ERROR')).sort((a,b)=>a.creado.localeCompare(b.creado))){
+   const r=await api(x.tipo,{id:x.id,creado:x.creado,datos:x.datos});
+   if(r.codigo==='AUTH')throw Error(r.error);
+   if(r.codigo==='OCUPADO')break;
+   await poner({...x,estado:r.ok?'SINCRONIZADO':'ERROR',error:r.ok?'':r.error})}
+  const r=await api('maestros');if(!r.ok)throw Error(r.error);
+  M={...r.data,ultima:new Date().toLocaleString('es-PE')};
+  for(const x of cola.filter(x=>x.estado!=='SINCRONIZADO'))if(!M.personal.some(p=>p.dni===x.datos.dni))M.personal.push(x.datos);
+  await guardarM();listas()
+ }catch(x){aviso('No se pudo sincronizar: '+x.message,true)}
+ ocupado=false;pintar()}
+$('sync').onclick=()=>{if(!navigator.onLine)return aviso('Sin conexión. Los registros siguen guardados.',true);localStorage.clave?sincronizar(true):pedirClave()};
+$('bclave').onclick=pedirClave;
+addEventListener('online',()=>sincronizar());addEventListener('offline',()=>pintar());
+setInterval(()=>cola.some(x=>x.estado==='PENDIENTE')&&sincronizar(),60000);
 (async()=>{
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js');
-  try{db=await abrir();clave=await leer('clave')||'';personal=await leer('personal')||[];placas=await leer('placas')||[];cola=await tx('cola','readonly',s=>s.getAll())}
-  catch(err){return aviso('Este navegador no permite guardar datos. Use Chrome sin modo incógnito.')}
-  if(clave){$('#app').hidden=false;pintar();sincronizar()}else{pedirClave();pintar()}
-})();
+ const o=indexedDB.open('fotocheck',1);o.onupgradeneeded=()=>{o.result.createObjectStore('kv');o.result.createObjectStore('cola',{keyPath:'id'})};
+ db=await rq(o);M=await rq(st('kv').get('m'))||M;cola=await rq(st('cola').getAll());
+ $('fecha').value=hoy();listas();pintar();
+ navigator.storage?.persist?.();
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js');
+ localStorage.clave?sincronizar():navigator.onLine&&pedirClave()})();
 </script></body></html>
