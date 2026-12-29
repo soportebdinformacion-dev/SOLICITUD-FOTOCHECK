@@ -35,7 +35,7 @@ dialog{border:0;border-radius:14px;width:min(440px,94vw)}
 <div><label for="placa">Placa</label><select id="placa"></select></div>
 <div><label for="ruta">Ruta</label><select id="ruta"></select></div>
 </div><button class="pri" id="guardar">💾 REGISTRAR SOLICITUD</button></form></section>
-<section><div id="cont"></div><div id="errores"></div><button id="sync">🔄 SINCRONIZAR AHORA</button><button id="bclave">🔑 Clave de acceso</button>
+<section><div id="cont"></div><div id="errores"></div><button id="sync">🔄 SINCRONIZAR AHORA</button>
 <p><small>Para buscar sin internet, sincronice al menos una vez con conexión: así se descargan personal, placas y rutas.</small></p></section>
 </main>
 <dialog id="dlg"><b>Personal nuevo</b><label>DNI</label><input id="ndni" inputmode="numeric" maxlength="8"><label>Apellidos y nombres</label><input id="nnom"><label>Celular</label><input id="ncel" inputmode="tel" maxlength="9"><p id="nerr" style="color:#DA291C"></p><button class="pri" id="nok">Guardar trabajador</button><button id="nno">Cancelar</button></dialog>
@@ -93,16 +93,13 @@ $('f').onsubmit=async ev=>{
  $('guardar').disabled=false;$('guardar').textContent='💾 REGISTRAR SOLICITUD'};
 async function api(accion,extra){
  const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
- try{const r=await fetch(API,{method:'POST',body:JSON.stringify({accion,clave:localStorage.clave||'',...extra}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
-function pedirClave(){const c=prompt('Clave de acceso entregada por la empresa:');if(c){localStorage.clave=c.trim();sincronizar(true)}}
+ try{const r=await fetch(API,{method:'POST',body:JSON.stringify({accion,...extra}),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
 async function sincronizar(todo){
  if(ocupado||!navigator.onLine)return pintar();
- if(!localStorage.clave)return pintar();
  ocupado=true;pintar('🟠 SINCRONIZANDO');
  try{
   for(const x of cola.filter(x=>x.estado==='PENDIENTE'||(todo&&x.estado==='ERROR')).sort((a,b)=>a.creado.localeCompare(b.creado))){
    const r=await api(x.tipo,{id:x.id,creado:x.creado,datos:x.datos});
-   if(r.codigo==='AUTH')throw Error(r.error);
    if(r.codigo==='OCUPADO')break;
    await poner({...x,estado:r.ok?'SINCRONIZADO':'ERROR',error:r.ok?'':r.error})}
   const r=await api('maestros');if(!r.ok)throw Error(r.error);
@@ -111,8 +108,7 @@ async function sincronizar(todo){
   await guardarM();listas()
  }catch(x){aviso('No se pudo sincronizar: '+x.message,true)}
  ocupado=false;pintar()}
-$('sync').onclick=()=>{if(!navigator.onLine)return aviso('Sin conexión. Los registros siguen guardados.',true);localStorage.clave?sincronizar(true):pedirClave()};
-$('bclave').onclick=pedirClave;
+$('sync').onclick=()=>{if(!navigator.onLine)return aviso('Sin conexión. Los registros siguen guardados.',true);sincronizar(true)};
 addEventListener('online',()=>sincronizar());addEventListener('offline',()=>pintar());
 setInterval(()=>cola.some(x=>x.estado==='PENDIENTE')&&sincronizar(),60000);
 (async()=>{
@@ -121,5 +117,5 @@ setInterval(()=>cola.some(x=>x.estado==='PENDIENTE')&&sincronizar(),60000);
  $('fecha').value=hoy();listas();pintar();
  navigator.storage?.persist?.();
  if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js');
- localStorage.clave?sincronizar():navigator.onLine&&pedirClave()})();
+ sincronizar()})();
 </script></body></html>
