@@ -53,13 +53,14 @@ nav,.fila{display:flex;gap:8px;flex-wrap:wrap}nav>*,.fila>*{flex:1;min-width:100
 <form id="fl" class="card"><b>Acceso de administrador</b><input id="usu" placeholder="Usuario" autocomplete="username"><input id="pas" type="password" placeholder="Contraseña" autocomplete="current-password"><button class="pri">INGRESAR</button></form>
 <div id="panel" hidden><div class="fila" id="kpi"></div><section id="graf"></section>
 <section><div class="fila"><input id="bus" type="search" placeholder="Buscar DNI o nombre"><select id="fe"></select><button id="act">🔄 Actualizar</button><button id="salir">Salir</button></div>
-<div class="tabla"><table><thead><tr><th>Fecha<th>DNI<th>Apellidos y nombres<th>Celular<th>Motivo<th>Modalidad<th>Placa / Ruta<th>Estado<th>Acciones</tr></thead><tbody id="tb"></tbody></table></div></section></div></div>
+<div class="tabla"><table><thead><tr><th>Fecha<th>DNI<th>Apellidos y nombres<th>Celular<th>Motivo<th>Modalidad<th>Placa / Ruta<th>Estado<th>Control<th>Acciones</tr></thead><tbody id="tb"></tbody></table></div></section></div></div>
 </main>
 <dialog id="dlg"><b>Personal nuevo</b><label>DNI</label><input id="ndni" inputmode="numeric" maxlength="8"><label>Apellidos y nombres</label><input id="nnom"><label>Celular</label><input id="ncel" inputmode="tel" maxlength="9"><p id="nerr" style="color:#DA291C"></p><button class="pri" id="nok">Guardar trabajador</button><button id="nno">Cancelar</button></dialog>
 <dialog id="edlg"><b>Editar registro</b><input id="enom" placeholder="Apellidos y nombres"><input id="ecel" placeholder="Celular" maxlength="9"><select id="emot"></select><select id="emod"></select><select id="epla"></select><select id="eest"></select><button class="pri" id="eok">Guardar cambios</button><button id="eno">Cancelar</button></dialog>
+<dialog id="rdlg"><b>Validación de Recursos Humanos</b><input id="rusu" placeholder="Usuario" autocomplete="off"><input id="rpas" type="password" placeholder="Contraseña" autocomplete="off"><p id="rerr" style="color:#DA291C"></p><button class="pri" id="rok">Validar y guardar</button><button id="rno">Cancelar</button></dialog>
 <div id="toast" role="alert" hidden></div>
 <script>
-const API='https://script.google.com/macros/s/AKfycbwZevrOehO5QA9EOOPPhmsPqwfbr0Y5NI3Qxlis-cz5eYwqbG-BPyifWOCo-yw19jxo/exec';
+const API='https://script.google.com/macros/s/AKfycbzE-1Q3GzoeFp4VquteMwlxLhfKZY9EFNSQsczO208vajkjMECEy0RU59msbqSmmiSV/exec';
 const $=id=>document.getElementById(id);
 let db,M={personal:[],placas:[],motivos:[],ultima:''},cola=[],ocupado=false;
 const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -74,14 +75,22 @@ function opciones(sel,lista,texto){const v=sel.value;sel.replaceChildren(new Opt
 function listas(){opciones($('motivo'),M.motivos.length?M.motivos:['DETERIORO','PERDIDA'],'SELECCIONAR MOTIVO');opciones($('placa'),M.placas.map(p=>p.placa),'SELECCIONAR PLACA');rutas();bloqueo()}
 function rutas(){const p=$('placa').value,l=M.placas.filter(x=>!p||x.placa===p).map(x=>x.ruta);opciones($('ruta'),l,'SELECCIONAR RUTA');if(p&&new Set(l).size===1)$('ruta').value=l[0]}
 $('placa').onchange=rutas;
-// Batallón y Módulo no usan placa ni ruta
-function bloqueo(){const x=['BATALLÓN','MÓDULO'].includes($('mod').value);if(x){$('placa').value='';rutas();$('ruta').value=''}$('placa').disabled=$('ruta').disabled=x}
+// Batallón, Módulo y Packing no usan placa ni ruta
+function bloqueo(){const x=['BATALLÓN','MÓDULO','PACKING'].includes($('mod').value);if(x){$('placa').value='';rutas();$('ruta').value=''}$('placa').disabled=$('ruta').disabled=x}
 $('mod').onchange=bloqueo;
 function pintar(estado){
  const n=e=>cola.filter(x=>x.estado===e).length;
- $('estado').textContent=estado||(!navigator.onLine?'🔴 SIN CONEXIÓN':n('ERROR')?'⚠️ ERROR':n('PENDIENTE')||!M.ultima?'🟢 CONECTADO':'🔵 SINCRONIZADO');
- $('cont').textContent=`Pendientes: ${n('PENDIENTE')} | Sincronizados: ${n('SINCRONIZADO')} | Con error: ${n('ERROR')} | Última sincronización: ${M.ultima||'nunca'}`;
- $('errores').replaceChildren(...cola.filter(x=>x.estado==='ERROR').map(x=>{const b=document.createElement('button');b.textContent=`${x.datos.dni}: ${x.error} (tocar para descartar)`;b.onclick=async()=>{if(!confirm('¿Descartar este registro?'))return;await rq(st('cola','readwrite').delete(x.id));cola=cola.filter(y=>y!==x);pintar()};return b}))}
+ $('estado').textContent=estado||(!navigator.onLine?'🔴 SIN CONEXIÓN':n('ERROR')?'⚠️ ERROR':n('VALIDAR')?'⚠️ POR VALIDAR CON RR. HH.':n('PENDIENTE')||!M.ultima?'🟢 CONECTADO':'🔵 SINCRONIZADO');
+ $('cont').textContent=`Pendientes: ${n('PENDIENTE')} | Sincronizados: ${n('SINCRONIZADO')} | Con error: ${n('ERROR')} | Por validar: ${n('VALIDAR')} | Última sincronización: ${M.ultima||'nunca'}`;
+ $('errores').replaceChildren(...cola.filter(x=>x.estado==='ERROR').map(x=>{const b=document.createElement('button');b.textContent=`${x.datos.dni}: ${x.error} (tocar para descartar)`;b.onclick=async()=>{if(!confirm('¿Descartar este registro?'))return;await rq(st('cola','readwrite').delete(x.id));cola=cola.filter(y=>y!==x);pintar()};return b}),...cola.filter(x=>x.estado==='VALIDAR').flatMap(retenido))}
+const DUP='YA EXISTE UN REGISTRO CON ESTE DNI. Queda guardado en la aplicación hasta que Recursos Humanos lo valide.';
+function retenido(x){
+ const t=document.createElement('p'),v=document.createElement('button'),q=document.createElement('button');
+ t.textContent=`⚠️ ${x.datos.dni} | ${x.datos.nombre} | ${x.datos.motivo}: duplicado, comuníquese con RR. HH.`;
+ v.textContent='✅ Validar (RR. HH.) y guardar';v.onclick=()=>{porValidar=x;$('rpas').value=$('rerr').textContent='';$('rdlg').showModal()};
+ q.textContent='🗑️ Descartar';q.onclick=async()=>{if(!confirm('¿Descartar este registro?'))return;await rq(st('cola','readwrite').delete(x.id));cola=cola.filter(y=>y.id!==x.id);pintar()};
+ return [t,v,q]}
+let porValidar;
 $('q').oninput=()=>{
  const t=norm($('q').value).split(' ').filter(Boolean),vistos=new Set();
  const r=t.length?M.personal.filter(p=>{const s=p.dni+' '+norm(p.nombre);return t.every(w=>s.includes(w))&&!vistos.has(p.dni)&&vistos.add(p.dni)}).slice(0,20):[];
@@ -105,11 +114,16 @@ $('nok').onclick=async()=>{
 $('f').onsubmit=async ev=>{
  ev.preventDefault();if($('guardar').disabled)return;
  const d={dni:$('dni').value.trim(),nombre:limpio($('nombre').value),celular:$('cel').value.trim(),motivo:$('motivo').value,modalidad:$('mod').value,placa:$('placa').value,ruta:$('ruta').value};
- const e=valida(d)||(!d.motivo&&'Seleccione el motivo.')||(!d.modalidad&&'Seleccione la modalidad.')||(d.modalidad==='IDA Y VUELTA'&&(!d.placa||!d.ruta)&&'Seleccione placa y ruta.')||(d.placa&&!M.placas.some(p=>p.placa===d.placa&&p.ruta===d.ruta)&&'La ruta no corresponde a la placa.')||(cola.some(x=>x.tipo==='solicitud'&&x.datos.dni===d.dni&&x.datos.motivo===d.motivo&&new Date(x.creado).toDateString()===new Date().toDateString())&&'Ya registró hoy esta solicitud.');
+ const e=valida(d)||(!d.motivo&&'Seleccione el motivo.')||(!d.modalidad&&'Seleccione la modalidad.')||(d.modalidad==='IDA Y VUELTA'&&(!d.placa||!d.ruta)&&'Seleccione placa y ruta.')||(d.placa&&!M.placas.some(p=>p.placa===d.placa&&p.ruta===d.ruta)&&'La ruta no corresponde a la placa.');
  if(e)return aviso(e,true);
  $('guardar').disabled=true;$('guardar').textContent='⏳ Guardando…';
- try{await poner(nuevoItem('solicitud',d));await persona(d);$('f').reset();$('fecha').value=hoy();listas();
-  aviso(navigator.onLine?'¡SOLICITUD REGISTRADA CORRECTAMENTE!':'SOLICITUD GUARDADA EN EL DISPOSITIVO. PENDIENTE DE SINCRONIZACIÓN.');pintar();sincronizar()}
+ try{const item=nuevoItem('solicitud',d),repetido=cola.some(x=>x.tipo==='solicitud'&&x.datos.dni===d.dni&&['PENDIENTE','VALIDAR'].includes(x.estado));
+  if(repetido){item.estado='VALIDAR';item.error=DUP}
+  await poner(item);await persona(d);$('f').reset();$('fecha').value=hoy();listas();
+  pintar();
+  if(repetido)alert(DUP);
+  else{aviso(navigator.onLine?'Solicitud guardada. Verificando en Google Sheets…':'SOLICITUD GUARDADA EN EL DISPOSITIVO. PENDIENTE DE SINCRONIZACIÓN.');
+   sincronizar().then(()=>{if(cola.find(x=>x.id===item.id)?.estado==='SINCRONIZADO')aviso('¡SOLICITUD REGISTRADA CORRECTAMENTE!')})}}
  catch(x){aviso('No se pudo guardar en el dispositivo.',true)}
  $('guardar').disabled=false;$('guardar').textContent='💾 REGISTRAR SOLICITUD'};
 async function api(accion,extra){
@@ -122,13 +136,24 @@ async function sincronizar(todo){
   for(const x of cola.filter(x=>x.estado==='PENDIENTE'||(todo&&x.estado==='ERROR')).sort((a,b)=>a.creado.localeCompare(b.creado))){
    const r=await api(x.tipo,{id:x.id,creado:x.creado,datos:x.datos});
    if(r.codigo==='OCUPADO')break;
-   await poner({...x,estado:r.ok?'SINCRONIZADO':'ERROR',error:r.ok?'':r.error})}
+   const dup=r.codigo==='DUPLICADO';
+   await poner({...x,estado:r.ok?'SINCRONIZADO':dup?'VALIDAR':'ERROR',error:r.ok?'':r.error});
+   if(dup)alert(x.datos.dni+' - '+x.datos.nombre+'\n'+DUP)}
   const r=await api('maestros');if(!r.ok)throw Error(r.error);
   M={...r.data,ultima:new Date().toLocaleString('es-PE')};
   for(const x of cola.filter(x=>x.estado!=='SINCRONIZADO'))if(!M.personal.some(p=>p.dni===x.datos.dni))M.personal.push(x.datos);
   await guardarM();listas()
  }catch(x){aviso(x.message==='Failed to fetch'?'No hay respuesta de Google Sheets. Revise la implementación del script (nueva versión, acceso: cualquier usuario).':'No se pudo sincronizar: '+x.message,true)}
  ocupado=false;pintar()}
+$('rno').onclick=()=>$('rdlg').close();
+$('rok').onclick=async()=>{
+ if(!navigator.onLine)return $('rerr').textContent='Se necesita conexión para validar.';
+ $('rok').disabled=true;
+ try{const s=await api('ingresar',{usuario:$('rusu').value.trim(),password:$('rpas').value});if(!s.ok)throw Error(s.error);
+  const x=porValidar,r=await api(x.tipo,{id:x.id,creado:x.creado,datos:x.datos,token:s.token});if(!r.ok)throw Error(r.error);
+  await poner({...x,estado:'SINCRONIZADO',error:''});$('rdlg').close();aviso('Registro validado y guardado.');pintar()}
+ catch(e){$('rerr').textContent=e.message==='Failed to fetch'?'Sin conexión con Google Sheets.':e.message}
+ $('rok').disabled=false};
 $('sync').onclick=()=>{if(!navigator.onLine)return aviso('Sin conexión. Los registros siguen guardados.',true);sincronizar(true)};
 addEventListener('online',()=>sincronizar());addEventListener('offline',()=>pintar());
 setInterval(()=>cola.some(x=>x.estado==='PENDIENTE')&&sincronizar(),60000);
@@ -169,18 +194,27 @@ $('salir').onclick=salir;
 async function cargar(){D=await api('listar');$('fl').hidden=true;$('panel').hidden=false;pintar()}
 $('act').onclick=run(cargar);
 function pintar(){
- $('kpi').replaceChildren(...['',...E].map((e,i)=>{const b=el('button',`${e||'TOTAL'}: ${D.data.filter(r=>!e||r.estado===e).length}`,i?'e'+(i-1):'');b.onclick=()=>{$('fe').value=e;pintar()};return b}));
- const q=$('bus').value.toUpperCase(),f=$('fe').value,l=D.data.filter(r=>(!f||r.estado===f)&&(r.dni+' '+r.nombre).toUpperCase().includes(q)).reverse();
+ const veces={},orden={};
+ D.data.forEach(r=>{veces[r.dni]=(veces[r.dni]||0)+1;orden[r.id]=veces[r.dni]});
+ const porRevisar=r=>orden[r.id]>1&&!r.duplicado;
+ $('kpi').replaceChildren(...['',...E].map((e,i)=>{const b=el('button',`${e||'TOTAL'}: ${D.data.filter(r=>!e||r.estado===e).length}`,i?'e'+(i-1):'');b.onclick=()=>{$('fe').value=e;pintar()};return b}),(()=>{const b=el('button',`DUPLICADOS POR REVISAR: ${D.data.filter(porRevisar).length}`,'e0');b.onclick=()=>{$('fe').value='DUP';pintar()};return b})());
+ const q=$('bus').value.toUpperCase(),f=$('fe').value,l=D.data.filter(r=>(!f||(f==='DUP'?porRevisar(r):r.estado===f))&&(r.dni+' '+r.nombre).toUpperCase().includes(q)).reverse();
  $('graf').replaceChildren(...['motivo','modalidad'].flatMap(k=>{const n={};l.forEach(r=>n[r[k]]=(n[r[k]]||0)+1);return [el('b','Por '+k),...Object.entries(n).flatMap(([a,v])=>{const b=el('div','','barra');b.style.width=100*v/l.length+'%';return [el('div',`${a}: ${v}`),b]})]}));
  $('tb').replaceChildren(...l.map(r=>{const tr=el('tr');
   [r.fecha,r.dni,r.nombre,r.celular,r.motivo,r.modalidad,[r.placa,r.ruta].filter(Boolean).join(' / ')].forEach(x=>tr.append(el('td',x)));
   const s=el('select','','e'+Math.max(0,E.indexOf(r.estado)));op(s,E,r.estado);s.onchange=run(()=>guardar(r,{estado:s.value}));
   const ed=el('button','✏️'),x=el('button','🗑️');ed.title='Editar';x.title='Eliminar';ed.onclick=()=>editar(r);
   x.onclick=run(async()=>{if(!confirm(`¿Eliminar la solicitud de ${r.nombre}?`))return;await api('eliminar',{id:r.id});await cargar()});
-  const a=el('td'),b=el('td');a.append(s);b.append(ed,x);tr.append(a,b);return tr}))}
+  const a=el('td'),c=el('td'),b=el('td');a.append(s);b.append(ed,x);
+  if(porRevisar(r)){const ok=el('button','Entrega extra'),no=el('button','Borrar');
+   ok.onclick=run(async()=>{await api('extra',{id:r.id});await cargar()});no.onclick=x.onclick;
+   c.append(el('span','DUPLICADO','tag e0'),ok,no)}
+  else if(r.duplicado)c.append(el('span',r.duplicado,'tag e1'));
+  else if(veces[r.dni]>1)c.append(el('span','Original','tag e2'));
+  tr.append(a,c,b);return tr}))}
 $('bus').oninput=$('fe').onchange=pintar;
 async function guardar(r,cambios){try{await api('editar',{id:r.id,datos:{estado:r.estado,...cambios}});await cargar()}catch(e){pintar();throw e}}
-const bloqueo=()=>{const x=['BATALLÓN','MÓDULO'].includes($('emod').value);if(x)$('epla').value='';$('epla').disabled=x};
+const bloqueo=()=>{const x=['BATALLÓN','MÓDULO','PACKING'].includes($('emod').value);if(x)$('epla').value='';$('epla').disabled=x};
 function editar(r){actual=r;$('enom').value=r.nombre;$('ecel').value=r.celular;
  op($('emot'),D.motivos,r.motivo);op($('emod'),['BATALLÓN','MÓDULO','IDA Y VUELTA','PACKING'],r.modalidad);
  op($('epla'),[['','SIN PLACA'],...D.placas.map((p,i)=>[i,p.placa+' - '+p.ruta])],'');const i=D.placas.findIndex(p=>p.placa===r.placa&&p.ruta===r.ruta);$('epla').value=i<0?'':i;
@@ -191,6 +225,6 @@ $('eok').onclick=run(async()=>{
  if(!d.nombre||!/^9\d{8}$/.test(d.celular))return alert('Revise el nombre y el celular (9 dígitos).');
  if(d.modalidad==='IDA Y VUELTA'&&!d.placa)return alert('Seleccione placa y ruta.');
  $('edlg').close();await guardar(actual,d)});
-op($('fe'),[['','TODOS LOS ESTADOS'],...E.map(e=>[e,e])],'');
+op($('fe'),[['','TODOS LOS ESTADOS'],...E.map(e=>[e,e]),['DUP','DUPLICADOS POR REVISAR']],'');
 })();
 </script></body></html>
